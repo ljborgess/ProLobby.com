@@ -18,10 +18,11 @@ Por que importa como requisito: a regra "conta fica bloqueada de nova fila até 
 | 6 | `aguardando_confirmacao` | ocupada | 2º print bate em 15 min → 8 · 15 min sem 2º print → 7 · placares divergem → 9 |
 | 7 | `nao_confirmado` | **livre** | 48 h sem contestação → 8 · contestado → 9 |
 | 8 | `encerrada` | **livre** | terminal |
-| 9 | `em_disputa` | ocupada | moderação decide → 8 (com rollback se divergir do aplicado) |
+| 9 | `em_disputa` | ocupada | moderação decide o placar → 8 · sem evidência decisiva, anula → 13 ([RF-044](05-funcionais.md#rf-044--disputa-sem-evidência-decisiva-anula-a-partida)) |
 | 10 | `cancelado_sem_culpa` | **livre** | terminal — sem penalidade pra ninguém |
 | 11 | `cancelado_por_capitao` | **livre** | terminal — abre caso de abuso de capitão |
 | 12 | `expirada_sem_report` | **livre** | terminal — **−3 de reputação pra cada humano** da partida ([RF-071](05-funcionais.md#rf-071--zero-report-reincidente-dobra-a-penalidade) escala na reincidência) |
+| 13 | `anulada` | **livre** | terminal — sem placar, elo nem reputação; aparece no histórico como anulada ([RF-044](05-funcionais.md#rf-044--disputa-sem-evidência-decisiva-anula-a-partida), #342) |
 
 ## O que a tabela torna explícito
 
@@ -51,7 +52,8 @@ Ações que o sistema dispara ao mudar de estado, todas já decididas nos arquiv
 | 5 → 12 | −3 de reputação **pra cada humano** da partida, com a escala de reincidência de [RF-071](05-funcionais.md#rf-071--zero-report-reincidente-dobra-a-penalidade); fila de todos liberada |
 | 6 → 8 | elo e reputação aplicados; convite pra avaliar companheiros; DM lembrando capitães da limpeza do clube |
 | 7 → 8 | mesmos efeitos, ao fim das 48 h |
-| 9 → 8 | recálculo e **rollback** de elo, reputação e contadores de reincidência, se divergir do já aplicado |
+| 9 → 8 | elo e reputação aplicados **uma vez** com o placar que a moderação decidiu: a disputa sempre nasce antes de 8, então nada foi aplicado ainda (#342) |
+| 9 → 13 | nada aplicado, fila de todos liberada (#342) |
 | qualquer → terminal | canais temporários entram na regra de deleção ([Canais](../discord/02-canais.md)) |
 
 ## Estados da conta e do personagem
