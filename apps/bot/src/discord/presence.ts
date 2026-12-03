@@ -127,7 +127,12 @@ export function schedulePresenceSnapshots(
   return timer
 }
 
-export const PRESENCE_SNAPSHOT_INTERVAL_MS = 15 * 60 * 1000
+/**
+ * A safety net, not the main path (#333): drift comes from a new gateway
+ * session, which `index.ts` answers with a snapshot on `ShardReady`. Each
+ * snapshot writes, so 15 min kept Neon awake about a third of the day (ADR-009).
+ */
+export const PRESENCE_SNAPSHOT_INTERVAL_MS = 6 * 60 * 60 * 1000
 
 /**
  * The one guild that counts.
