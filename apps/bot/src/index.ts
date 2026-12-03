@@ -63,6 +63,9 @@ export async function main(): Promise<void> {
     void reportPresenceSnapshot(client, logger)
     schedulePresenceSnapshots(client, logger)
     scheduleLobbySweep(client, logger)
+    // A new session after a drop: joins and leaves in between were never
+    // replayed (a resume replays them, so ShardResume needs nothing) (#333).
+    client.on(Events.ShardReady, () => void reportPresenceSnapshot(client, logger))
   })
   await client.login(token)
   logger.info('bootstrap', 'Discord gateway connected')
