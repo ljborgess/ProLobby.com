@@ -143,6 +143,17 @@ describe('character verification by moderation (#198)', () => {
     expect(res.headers['content-type']).toContain('image/png')
     expect(res.headers['cache-control']).toBe('private, no-store')
     expect(res.headers['x-content-type-options']).toBe('nosniff')
+
+    // RF-039 (#345): each opening is in the audit log, with who and which case.
+    await request(app.getHttpServer())
+      .get(`/api/moderation/character-verifications/${caseId}/print`)
+      .set('Cookie', moderator)
+    const viewed = await orm.em
+      .fork()
+      .find(AuditEntry, { action: AuditAction.PRINT_VIEWED, caseId })
+    expect(viewed).toHaveLength(2)
+    expect(viewed[0]).toMatchObject({ actorLabel: 'moderator', caseId })
+    expect(viewed[0]!.actorId).toEqual(expect.any(String))
   })
 
   it('verifies the character and its gamertag on approval', async () => {
@@ -271,6 +282,12 @@ describe('character verification by moderation (#198)', () => {
       .get(`/api/moderation/character-verifications/${ownCase.id}/print`)
       .set('Cookie', moderator)
     expect(print.status).toBe(403)
+    // A refused print was never seen: nothing in the audit log (#345).
+    expect(
+      await orm.em
+        .fork()
+        .count(AuditEntry, { action: AuditAction.PRINT_VIEWED, caseId: ownCase.id }),
+    ).toBe(0)
   })
 
   it('never sends the declared archetype or gamertag to the browser', async () => {

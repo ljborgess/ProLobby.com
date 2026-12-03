@@ -136,13 +136,26 @@ export class CharacterVerificationService {
     }
   }
 
+  /**
+   * The print of a case the moderator handles. Every opening is audited
+   * (RF-039, #345) before a byte leaves: no audit entry, no print.
+   */
   async printFor(moderatorId: string, caseId: string): Promise<{ bytes: Buffer; type: string }> {
-    const moderationCase = await this.openCaseFor(this.em.fork(), moderatorId, caseId)
+    const em = this.em.fork()
+    const moderationCase = await this.openCaseFor(em, moderatorId, caseId)
     const path = moderationCase.printSubmission?.filePath
     if (!path) {
       throw new NotFoundException('print_not_found')
     }
     const bytes = decryptAtRest(this.encryptionKey, await readFile(path))
+    recordAudit(em, {
+      action: AuditAction.PRINT_VIEWED,
+      actorId: moderatorId,
+      actorLabel: 'moderator',
+      caseId: moderationCase.id,
+      targetAccountId: moderationCase.targetAccount?.id,
+    })
+    await em.flush()
     const type = detectRealImageType(bytes)
     return { bytes, type: type === 'jpg' ? 'image/jpeg' : `image/${type ?? 'png'}` }
   }

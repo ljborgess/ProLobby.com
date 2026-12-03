@@ -15,6 +15,8 @@ export enum AuditAction {
   RECOVERY_CODE_USED = 'recovery_code_used',
   /** A plan activated or revoked by an admin, or a Supporter month that lapsed (#313). */
   PLAN_CHANGED = 'plan_changed',
+  /** A moderator opened a print attached to a case (RF-039, #345): who, which case, when. */
+  PRINT_VIEWED = 'print_viewed',
 }
 
 /**
