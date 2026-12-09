@@ -13,6 +13,7 @@ vi.mock('next/navigation', () => ({
 }))
 
 const pt = QUEUE_CONTENT.pt
+const es = QUEUE_CONTENT.es
 
 const MAESTRO: CharacterView = {
   id: 'c1',
@@ -75,6 +76,7 @@ function inLobby(lobby: Partial<LobbyView>): QueueState {
         myReport: null,
         reportConfirmBy: null,
         players: null,
+        sides: null,
         ...lobby,
       },
     },
@@ -385,6 +387,66 @@ describe('QueueScreen (#233)', () => {
 
       expect(await screen.findByText(pt.lobby.inviteDone)).toBeInTheDocument()
       expect(fetch).toHaveBeenNthCalledWith(1, '/bff/queue/invite', { method: 'PUT' })
+    })
+
+    describe("each side in its captain's club (#295)", () => {
+      const varzea = {
+        clubName: 'Várzea FC',
+        kit: { primary: 'yellow', secondary: 'navy', pattern: 'hoops', crest: 'shield' },
+      } as const
+      const lusitana = {
+        clubName: 'Lusitana',
+        kit: { primary: 'black', secondary: 'red', pattern: 'stripes', crest: 'round' },
+      } as const
+      const invite = {
+        state: 'waiting_invite',
+        inviteBy: inSeconds(240),
+        inviteClubName: 'Várzea FC',
+      }
+
+      it('shows your side and the opponent, each with its club and shirt', () => {
+        renderScreen(inLobby({ ...invite, sides: { mine: varzea, theirs: lusitana } }))
+
+        const board = screen.getByRole('list', { name: pt.lobby.sides })
+        const [mine, theirs] = within(board).getAllByRole('listitem')
+        expect(mine).toHaveTextContent(pt.result.mine)
+        expect(mine).toHaveTextContent('Várzea FC')
+        expect(theirs).toHaveTextContent(pt.result.theirs)
+        expect(theirs).toHaveTextContent('Lusitana')
+        // The shirt carries the crest's letters.
+        expect(mine!.querySelector('svg text')).toHaveTextContent('VF')
+        expect(theirs!.querySelector('svg text')).toHaveTextContent('LU')
+      })
+
+      it('keeps the board when the match runs, and names a side with no club plainly', () => {
+        renderScreen(
+          inLobby({
+            state: 'in_progress',
+            reportableFrom: inSeconds(600),
+            sides: { mine: varzea, theirs: null },
+          }),
+        )
+
+        const [, theirs] = within(screen.getByRole('list', { name: pt.lobby.sides })).getAllByRole(
+          'listitem',
+        )
+        expect(theirs).toHaveTextContent(pt.lobby.noClub)
+        expect(theirs!.querySelector('svg text')).toBeNull()
+      })
+
+      it('shows no board before both captains confirmed', () => {
+        renderScreen(inLobby({ state: 'waiting_captain' }))
+
+        expect(screen.queryByRole('list', { name: pt.lobby.sides })).toBeNull()
+      })
+
+      it('reads in Spanish', () => {
+        renderScreen(inLobby({ ...invite, sides: { mine: varzea, theirs: lusitana } }), 'es')
+
+        expect(screen.getByRole('list', { name: es.lobby.sides })).toHaveTextContent(
+          es.result.theirs,
+        )
+      })
     })
 
     it('the captain sends the invites and can say the club filled up', async () => {
