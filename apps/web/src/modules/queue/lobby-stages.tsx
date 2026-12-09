@@ -2,7 +2,9 @@
 
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { useQueueContent } from '@/hooks/use-queue-content'
+import type { Kit } from '@prolobby/types/kit'
 import { Brackets } from '@/modules/character/pitch-art'
+import { KitShirt, SHIRT_PATH, kitInitials } from '@/modules/kit/kit-art'
 import { CountdownRing, PRIMARY, SECONDARY, secondsTo, trapFocus } from './queue-ui'
 import { type PlayerView, ReportStep, type ReportView, type Side } from './result-stages'
 
@@ -31,6 +33,16 @@ export interface LobbyView {
   reportConfirmBy: string | null
   /** While the match runs: who played, to name an absence. */
   players: { teammates: PlayerView[]; opponents: PlayerView[] } | null
+  /**
+   * Each side in its captain's club (#300): null until both captains
+   * confirmed; a side is null when its captain has no club to show.
+   */
+  sides: { mine: CaptainClub | null; theirs: CaptainClub | null } | null
+}
+
+export interface CaptainClub {
+  clubName: string
+  kit: Kit
 }
 
 export interface FormationView {
@@ -192,6 +204,7 @@ export function LobbyOverlay({
           >
             {title}
           </h2>
+          {lobby.sides && <SidesBoard sides={lobby.sides} />}
           {/* Key per step: a new step starts with no error and no pending click. */}
           {lobby.state === 'waiting_players' && (
             <ConfirmStep key="confirm" lobby={lobby} now={now} code={code} onChanged={onChanged} />
@@ -215,6 +228,51 @@ export function LobbyOverlay({
         </div>
       </div>
     </div>
+  )
+}
+
+/**
+ * Home and away (#295): each side in its captain's club, shirt and crest, from
+ * the invite on. Only the club's name and kit come from the other account.
+ */
+function SidesBoard({ sides }: { sides: NonNullable<LobbyView['sides']> }) {
+  const content = useQueueContent()
+  const side = (label: string, club: CaptainClub | null, mine: boolean) => (
+    <li className="flex min-w-0 flex-col items-center gap-1.5 px-2">
+      <span
+        className={`text-[0.7rem] font-medium uppercase tracking-[0.2em] ${
+          mine ? 'text-foreground' : 'text-foreground-soft'
+        }`}
+      >
+        {label}
+      </span>
+      {club ? (
+        <KitShirt kit={club.kit} initials={kitInitials(club.clubName)} className="size-14" />
+      ) : (
+        <svg viewBox="0 0 48 48" aria-hidden className="size-14">
+          <path
+            d={SHIRT_PATH}
+            fill="none"
+            stroke="currentColor"
+            strokeOpacity="0.3"
+            strokeDasharray="3 3"
+          />
+        </svg>
+      )}
+      {/* A long name is cut on screen; the title keeps it whole. */}
+      <span title={club?.clubName} className="max-w-full truncate text-sm text-foreground">
+        {club?.clubName ?? content.lobby.noClub}
+      </span>
+    </li>
+  )
+  return (
+    <ul
+      aria-label={content.lobby.sides}
+      className="grid w-full grid-cols-2 divide-x divide-white/10"
+    >
+      {side(content.result.mine, sides.mine, true)}
+      {side(content.result.theirs, sides.theirs, false)}
+    </ul>
   )
 }
 

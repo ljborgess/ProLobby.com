@@ -63,6 +63,10 @@ export interface QueueContent {
     choosingTitle: string
     choosingHint: string
     inviteTitle: string
+    /** The two sides, each in its captain's club (Kit Lab, #295). */
+    sides: string
+    /** A captain whose club has no kit to show. */
+    noClub: string
     inviteBody: (club: string) => string
     inviteReceived: string
     inviteDone: string
@@ -208,6 +212,8 @@ export const QUEUE_CONTENT: Record<Locale, QueueContent> = {
       choosingTitle: 'Escolhendo os capitães',
       choosingHint: 'Quem tem clube com vaga é chamado, um de cada vez, 30 s pra cada.',
       inviteTitle: 'Convite do clube',
+      sides: 'Os dois lados',
+      noClub: 'Clube sem uniforme',
       inviteBody: (club) => `Aceite no console o convite do clube ${club} e marque aqui.`,
       inviteReceived: 'Recebi o convite',
       inviteDone: 'Convite marcado. Esperando os outros receberem.',
@@ -373,6 +379,8 @@ export const QUEUE_CONTENT: Record<Locale, QueueContent> = {
       choosingTitle: 'Eligiendo a los capitanes',
       choosingHint: 'Quien tiene club con lugar es llamado, uno a la vez, 30 s cada uno.',
       inviteTitle: 'Invitación del club',
+      sides: 'Los dos lados',
+      noClub: 'Club sin uniforme',
       inviteBody: (club) => `Acepta en la consola la invitación del club ${club} y márcalo aquí.`,
       inviteReceived: 'Recibí la invitación',
       inviteDone: 'Invitación marcada. Esperando a que los demás la reciban.',
