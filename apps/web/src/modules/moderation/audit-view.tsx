@@ -14,6 +14,7 @@ const KNOWN_ACTIONS = [
   'two_factor_enrollment',
   'recovery_code_used',
   'plan_changed',
+  'print_viewed',
 ] as const
 
 type Page = { entries: AuditEntry[]; next: string | null }
