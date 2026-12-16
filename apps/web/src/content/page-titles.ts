@@ -18,6 +18,9 @@ export type PageTitleKey =
   | 'club'
   | 'discord'
   | 'queue'
+  | 'ranking'
+  | 'profile'
+  | 'nickname'
 
 export const PAGE_TITLES: Record<Locale, Record<PageTitleKey, string>> = {
   pt: {
@@ -32,6 +35,9 @@ export const PAGE_TITLES: Record<Locale, Record<PageTitleKey, string>> = {
     club: 'Clube',
     discord: 'Discord',
     queue: 'Fila',
+    ranking: 'Ranking',
+    profile: 'Perfil',
+    nickname: 'Apelido',
   },
   es: {
     signUp: 'Crear cuenta',
@@ -45,5 +51,8 @@ export const PAGE_TITLES: Record<Locale, Record<PageTitleKey, string>> = {
     club: 'Club',
     discord: 'Discord',
     queue: 'Cola',
+    ranking: 'Ranking',
+    profile: 'Perfil',
+    nickname: 'Apodo',
   },
 }

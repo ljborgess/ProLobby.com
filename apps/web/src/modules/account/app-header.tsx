@@ -14,12 +14,13 @@ const LINKS = [
   ['/queue', 'queue', QueueMark],
   ['/account/character', 'squad', SquadMark],
   ['/account/club', 'club', ClubMark],
+  ['/ranking', 'ranking', RankingMark],
 ] as const
 
 /**
  * The one header behind the login (audits of 2026-10-28 and 2026-10-29).
  *
- * Built like a game's main menu: the logo, four tabs with their marks and a
+ * Built like a game's main menu: the logo, five tabs with their marks and a
  * lit bar under the one you are on, and the account behind a single button.
  * Language and signing out live in that menu, not on the bar: they are
  * set once, and a sign-out icon beside the tabs was the easiest thing on the
@@ -57,7 +58,7 @@ export function AppHeader({
         aria-label={content.label}
         className="col-span-2 row-start-2 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:justify-self-center"
       >
-        <ul className="grid grid-cols-4 rounded-full border border-white/10 bg-white/[0.03] p-1 shadow-[inset_0_1px_0_rgb(255_255_255/5%)] sm:flex sm:gap-1">
+        <ul className="grid grid-cols-5 rounded-full border border-white/10 bg-white/[0.03] p-1 shadow-[inset_0_1px_0_rgb(255_255_255/5%)] sm:flex sm:gap-1">
           {LINKS.map(([href, key, Mark]) => {
             const current = pathname === href
             return (
@@ -153,6 +154,17 @@ function AccountMenu() {
         </div>
         <div className="mx-3 my-1 h-px bg-white/8" />
         <Link
+          href="/account/nickname"
+          onClick={() => setOpen(false)}
+          className="menu-row landing-focus group flex min-h-11 items-center gap-3 rounded-sm px-1.5 text-sm text-foreground-soft transition-colors hover:bg-white/[0.05] hover:text-foreground"
+        >
+          <MenuRing>
+            <PlayerMark className="size-4 shrink-0" />
+          </MenuRing>
+          <span className="flex-1">{content.nickname}</span>
+          <Chevron className="menu-row-go size-4 -rotate-90 text-foreground-weak" />
+        </Link>
+        <Link
           href="/account/discord"
           onClick={() => setOpen(false)}
           className="menu-row landing-focus group flex min-h-11 items-center gap-3 rounded-sm px-1.5 text-sm text-foreground-soft transition-colors hover:bg-white/[0.05] hover:text-foreground"
@@ -228,6 +240,17 @@ function ClubMark({ className }: MarkProps) {
     <Stroke className={className}>
       <path d="M4.5 4h15v7.5c0 4.5-3.2 7.6-7.5 8.9-4.3-1.3-7.5-4.4-7.5-8.9z" />
       <path d="M9 10.5h6M12 8v6" />
+    </Stroke>
+  )
+}
+
+/** The podium: the ranking. */
+function RankingMark({ className }: MarkProps) {
+  return (
+    <Stroke className={className}>
+      <path d="M9 20V9h6v11" />
+      <path d="M3 20v-6h6M15 20v-8h6v8" />
+      <path d="M2 20h20" />
     </Stroke>
   )
 }
